@@ -13,6 +13,17 @@ class TomatoSource(BaseSource):
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         }
+        self._session = None
+
+    async def _get_session(self):
+        if self._session is None or self._session.closed:
+            self._session = aiohttp.ClientSession(headers=self.headers)
+        return self._session
+
+    async def close(self):
+        if self._session and not self._session.closed:
+            await self._session.close()
+            self._session = None
 
     @property
     def api_base(self):
@@ -31,31 +42,31 @@ class TomatoSource(BaseSource):
         if not self.api_bases:
             return None
             
-        async with aiohttp.ClientSession(headers=self.headers) as session:
-            last_exception = None
-            for base_url in self.api_bases:
-                url = f"{base_url}{path}"
-                try:
-                    if method == "GET":
-                        async with session.get(url, timeout=30) as resp:
-                            if resp.status == 200:
-                                return await resp.json()
-                            else:
-                                logger.warning(f"[番茄] API 请求失败 {url}: Status {resp.status}")
-                    else:
-                        async with session.post(url, json=payload, timeout=30) as resp:
-                            if resp.status == 200:
-                                return await resp.json()
-                            else:
-                                logger.warning(f"[番茄] API 请求失败 {url}: Status {resp.status}")
-                except Exception as e:
-                    last_exception = e
-                    logger.warning(f"[番茄] API 请求异常 {url}: {e}")
-                    continue
+        session = await self._get_session()
+        last_exception = None
+        for base_url in self.api_bases:
+            url = f"{base_url}{path}"
+            try:
+                if method == "GET":
+                    async with session.get(url, timeout=30) as resp:
+                        if resp.status == 200:
+                            return await resp.json()
+                        else:
+                            logger.warning(f"[番茄] API 请求失败 {url}: Status {resp.status}")
+                else:
+                    async with session.post(url, json=payload, timeout=30) as resp:
+                        if resp.status == 200:
+                            return await resp.json()
+                        else:
+                            logger.warning(f"[番茄] API 请求失败 {url}: Status {resp.status}")
+            except Exception as e:
+                last_exception = e
+                logger.warning(f"[番茄] API 请求异常 {url}: {e}")
+                continue
             
-            if last_exception:
-                logger.error(f"[番茄] 所有 API 均请求失败，最后一次异常: {last_exception}")
-            return None
+        if last_exception:
+            logger.error(f"[番茄] 所有 API 均请求失败，最后一次异常: {last_exception}")
+        return None
 
     async def search_book(self, keyword, page=1, return_metadata=False):
         if not self.api_bases:

@@ -928,6 +928,7 @@ class WebnovelInfoPlugin(Star):
     async def terminate(self):
         """插件卸载回调"""
         # 关闭持久化会话
+        await self.source_manager.close()
         if self._session and not self._session.closed:
             await self._session.close()
         # 清理缓存，释放内存

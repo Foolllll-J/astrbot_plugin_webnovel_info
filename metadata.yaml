@@ -2,7 +2,7 @@ name: astrbot_plugin_webnovel_info
 display_name: 网文搜索助手
 short_desc: 多平台网文搜索与书架管理
 desc: "网文聚合搜索助手：支持起点、刺猬猫、番茄、七猫、飞卢、菠萝包等平台的小说搜索、分页浏览与详情查询，提供章节试读、显示模式切换与个人书架管理功能。"
-version: v1.1.3
+version: v1.1.4
 author: Foolllll
 author_url: https://github.com/Foolllll-J
 repo: https://github.com/Foolllll-J/astrbot_plugin_webnovel_info

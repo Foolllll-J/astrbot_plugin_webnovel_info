@@ -18,3 +18,7 @@ class SourceManager:
     
     def get_source(self, source_name: str):
         return self.sources.get(source_name)
+
+    async def close(self):
+        for source in self.sources.values():
+            await source.close()
